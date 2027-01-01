@@ -86,12 +86,12 @@ android {
     flavorDimensions += "distribution"
 
     defaultConfig {
-        applicationId = "com.kardleaf"
+        applicationId = "com.moqing.kardleaf"
         minSdk = 23
         targetSdk = 34
-        versionCode = 1110
-        versionName = "1.11.0"
-        manifestPlaceholders["appLabel"] = "KardLeaf"
+        versionCode = 1111
+        versionName = "1.11.0-math1"
+        manifestPlaceholders["appLabel"] = "卡叶笔记 Math"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "KARDLEAF_TRIAL_GATEWAY_URL", buildConfigString("https://ai.waikrfaio.xyz"))
         buildConfigField("String", "KARDLEAF_GIT_WORKTREE", buildConfigString(currentGitWorktree))
@@ -105,8 +105,8 @@ android {
     productFlavors {
         create("stable") {
             dimension = "distribution"
-            applicationId = "com.kardleaf"
-            manifestPlaceholders["appLabel"] = "KardLeaf"
+            applicationId = "com.moqing.kardleaf"
+            manifestPlaceholders["appLabel"] = "卡叶笔记 Math"
             buildConfigField("boolean", "KARDLEAF_DEV_VARIANT", "false")
             buildConfigField("String", "KARDLEAF_GIT_COMMIT", buildConfigString(currentGitCommit))
             buildConfigField("String", "KARDLEAF_GIT_MESSAGE", buildConfigString(currentGitMessage))
@@ -132,10 +132,17 @@ android {
             enableV2Signing = true
         }
         create("release") {
-            storeFile = rootProject.file(localProperties.getProperty("RELEASE_STORE_FILE") ?: "notes.jks")
-            storePassword = localProperties.getProperty("RELEASE_STORE_PASSWORD")
-            keyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS")
-            keyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD")
+            storeFile = rootProject.file(
+                System.getenv("RELEASE_STORE_FILE")
+                    ?: localProperties.getProperty("RELEASE_STORE_FILE")
+                    ?: "notes.jks",
+            )
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                ?: localProperties.getProperty("RELEASE_STORE_PASSWORD")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                ?: localProperties.getProperty("RELEASE_KEY_ALIAS")
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                ?: localProperties.getProperty("RELEASE_KEY_PASSWORD")
             enableV1Signing = true
             enableV2Signing = true
         }

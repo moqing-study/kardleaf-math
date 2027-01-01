@@ -20,6 +20,8 @@ import com.kangle.kardleaf.ui.editor.host.PreviewWebView
 import com.kangle.kardleaf.ui.editor.host.PreviewWebViewController
 import com.kangle.kardleaf.ui.editor.host.ToolbarIconButton
 import com.kangle.kardleaf.ui.editor.host.toggleTask
+import com.kangle.kardleaf.ui.editor.math.MathHandwritingDialog
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.kangle.kardleaf.ui.editor.native.KardLeafEditorController
 import com.kangle.kardleaf.ui.editor.native.KardLeafEditorSnapshot
 import com.kangle.kardleaf.ui.editor.native.KardLeafNativeEditor
@@ -986,6 +988,8 @@ fun EditorScreen(
     var mindMapHistorySyncPending by remember(mindMapStateKey) { mutableStateOf(false) }
     var mindMapInitialEditIndex by remember { mutableStateOf<Int?>(null) }
     var shouldShowBottomToolbar by remember { mutableStateOf(false) }
+    var minimalMathModeEnabled by remember { mutableStateOf(notePrefsManager.isMinimalMathModeEnabled()) }
+    var showMathHandwritingDialog by remember { mutableStateOf(false) }
     var editorFocusRequestToken by remember(editorDocumentKey) { mutableStateOf(0) }
     var hasRequestedNewNoteKeyboard by remember(editorDocumentKey) { mutableStateOf(false) }
 
@@ -4750,7 +4754,7 @@ fun EditorScreen(
         },
         topBar = {
             AnimatedVisibility(
-                visible = showBars || isEditing,
+                visible = (!minimalMathModeEnabled || showNoteSearch) && (showBars || isEditing),
                 enter = kardLeafSharedAxisYIn(
                     initialOffsetY = { height -> -height / 3 },
                     durationMillis = KardLeafMotion.ContainerDurationMillis,
@@ -5485,7 +5489,7 @@ fun EditorScreen(
                     .onGloballyPositioned { coordinates ->
                         logCodeMirrorOuterLayout("bottomBarAnimatedVisibility", coordinates)
                     },
-                visible = isEditing && shouldShowBottomToolbar,
+                visible = !minimalMathModeEnabled && isEditing && shouldShowBottomToolbar,
                 enter = kardLeafSharedAxisYIn(
                     initialOffsetY = { height -> height / 3 },
                     durationMillis = KardLeafMotion.ContainerDurationMillis,
@@ -6817,6 +6821,82 @@ fun EditorScreen(
                         }
                         .zIndex(2f)
                         .then(noteSidePanelActiveDragModifier),
+            )
+        }
+
+        // 极简数学模式悬浮胶囊：隐藏顶栏和输入法上方工具栏时，仅保留手写公式板入口与顶底栏一键显隐开关
+        if (!showMindMap) {
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .imePadding()
+                    .navigationBarsPadding()
+                    .padding(end = 12.dp, bottom = 10.dp)
+                    .zIndex(3f),
+                shape = RoundedCornerShape(999.dp),
+                tonalElevation = 4.dp,
+                shadowElevation = 6.dp,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    if (isEditing) {
+                        Row(
+                            modifier = Modifier
+                                .clickable { showMathHandwritingDialog = true }
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Draw,
+                                contentDescription = "手写公式",
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(
+                                text = "公式手写",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = {
+                            minimalMathModeEnabled = !minimalMathModeEnabled
+                            notePrefsManager.saveMinimalMathModeEnabled(minimalMathModeEnabled)
+                        },
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (minimalMathModeEnabled) {
+                                Icons.Outlined.FullscreenExit
+                            } else {
+                                Icons.Outlined.Fullscreen
+                            },
+                            contentDescription = if (minimalMathModeEnabled) "显示顶底栏" else "隐藏顶底栏",
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+
+        if (showMathHandwritingDialog) {
+            MathHandwritingDialog(
+                onDismiss = { showMathHandwritingDialog = false },
+                onInsertInline = { tex ->
+                    insertAtCursor("\$$tex\$")
+                    showMathHandwritingDialog = false
+                },
+                onInsertBlock = { tex ->
+                    insertAtCursor("\n\$\$\n$tex\n\$\$\n")
+                    showMathHandwritingDialog = false
+                },
             )
         }
     }

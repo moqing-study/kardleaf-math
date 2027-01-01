@@ -160,8 +160,9 @@ class PrefsManager(context: Context) {
         const val DEFAULT_HIDDEN_COPY_FILENAME_PATTERN = "yyyy.MM.dd.HHmmss~副本*"
         const val DEFAULT_TRASH_AUTO_CLEAN_DAYS = 0
         const val DEFAULT_CARD_MODIFIED_DATE_FORMAT = "yyyy.MM.dd HH:mm"
-        const val DEFAULT_EDITOR_KERNEL = "QUILLPAD_STYLE"
+        const val DEFAULT_EDITOR_KERNEL = "CODEMIRROR_LIVE_PREVIEW"
         const val DEFAULT_CODEMIRROR_LIVE_PREVIEW_ENABLED = true
+        const val DEFAULT_MINIMAL_MATH_MODE_ENABLED = true
         const val DEFAULT_EDITING_IMAGE_PREVIEW_ENABLED = true
         const val DEFAULT_AUTO_CODEMIRROR_THRESHOLD_CHARS = 100_000
         const val DEFAULT_APP_LANGUAGE = "zh"
@@ -321,6 +322,10 @@ class PrefsManager(context: Context) {
     fun saveEditorKernel(kernel: EditorKernel) = editorPreferences.saveKernel(kernel)
 
     fun getEditorKernel(): EditorKernel = editorPreferences.getKernel()
+
+    fun saveMinimalMathModeEnabled(enabled: Boolean) = editorPreferences.saveMinimalMathModeEnabled(enabled)
+
+    fun isMinimalMathModeEnabled(): Boolean = editorPreferences.isMinimalMathModeEnabled()
 
     fun saveCodeMirrorLivePreviewEnabled(enabled: Boolean) = editorPreferences.saveCodeMirrorLivePreviewEnabled(enabled)
 

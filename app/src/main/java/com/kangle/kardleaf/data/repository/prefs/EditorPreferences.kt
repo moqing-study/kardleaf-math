@@ -28,9 +28,16 @@ internal class EditorPreferences(private val prefs: SharedPreferences) {
         val name = prefs.getString(KEY_KERNEL, PrefsManager.DEFAULT_EDITOR_KERNEL)
         val kernel = runCatching {
             PrefsManager.EditorKernel.valueOf(name ?: PrefsManager.DEFAULT_EDITOR_KERNEL)
-        }.getOrDefault(PrefsManager.EditorKernel.QUILLPAD_STYLE)
-        return if (kernel == PrefsManager.EditorKernel.AUTO) PrefsManager.EditorKernel.QUILLPAD_STYLE else kernel
+        }.getOrDefault(PrefsManager.EditorKernel.CODEMIRROR_LIVE_PREVIEW)
+        return if (kernel == PrefsManager.EditorKernel.AUTO) PrefsManager.EditorKernel.CODEMIRROR_LIVE_PREVIEW else kernel
     }
+
+    fun saveMinimalMathModeEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_MINIMAL_MATH_MODE_ENABLED, enabled).apply()
+    }
+
+    fun isMinimalMathModeEnabled(): Boolean =
+        prefs.getBoolean(KEY_MINIMAL_MATH_MODE_ENABLED, PrefsManager.DEFAULT_MINIMAL_MATH_MODE_ENABLED)
 
     fun saveCodeMirrorLivePreviewEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_CODEMIRROR_LIVE_PREVIEW_ENABLED, enabled).apply()
@@ -226,6 +233,7 @@ internal class EditorPreferences(private val prefs: SharedPreferences) {
     private companion object {
         const val KEY_KERNEL = "editor_kernel"
         const val KEY_CODEMIRROR_LIVE_PREVIEW_ENABLED = "codemirror_live_preview_enabled"
+        const val KEY_MINIMAL_MATH_MODE_ENABLED = "editor_minimal_math_mode_enabled"
         const val KEY_EDITING_IMAGE_PREVIEW_ENABLED = "editing_image_preview_enabled"
         const val KEY_AUTO_CODEMIRROR_THRESHOLD_CHARS = "auto_codemirror_threshold_chars"
         const val KEY_BOTTOM_TOOLBAR_ALWAYS_VISIBLE = "editor_bottom_toolbar_always_visible"

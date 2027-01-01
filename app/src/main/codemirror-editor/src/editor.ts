@@ -2425,7 +2425,7 @@ function main() {
   installFallbackApi();
   updateRuntimeSettings();
   window.addEventListener('kardleaf-user-caret', revealActiveEditorCaret);
-  injectStyle('kardleaf-katex-css', katexCss);
+  injectStyle('kardleaf-katex-css', katexCss.replace(/url\(fonts\//g, 'url(../www/fonts/'));
   setDocumentTheme(window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false);
 
   try {
