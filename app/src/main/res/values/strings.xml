@@ -108,6 +108,9 @@
     <string name="widget_note_empty">暂无笔记</string>
     <string name="widget_daily_note_label">每日笔记</string>
     <string name="widget_daily_note_desc">查看和编辑今天的笔记</string>
+    <string name="widget_quick_note_title">快速笔记</string>
+    <string name="widget_quick_note_subtitle">点击快速记录</string>
+    <string name="widget_quick_note_desc">快速新建卡叶笔记</string>
     <string name="widget_folder_picker_title">选择浏览目录</string>
     <string name="widget_folder_picker_loading">正在读取目录…</string>
     <string name="widget_folder_all_notes">全部笔记</string>
