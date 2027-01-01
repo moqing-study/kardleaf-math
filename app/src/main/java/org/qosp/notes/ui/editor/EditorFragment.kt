@@ -704,7 +704,7 @@ class EditorFragment : BaseFragment(R.layout.fragment_editor) {
         containerBottomToolbar.isVisible = !isList && note.isMarkdownEnabled && model.inEditMode && contentHasFocus
 
         scrollView.updateLayoutParams<ConstraintLayout.LayoutParams> {
-            val actionBarSize = requireContext().getDimensionAttribute(R.attr.actionBarSize) ?: 0
+            val actionBarSize = requireContext().getDimensionAttribute(androidx.appcompat.R.attr.actionBarSize) ?: 0
             bottomMargin = when {
                 containerBottomToolbar.isVisible -> actionBarSize
                 else -> 0
